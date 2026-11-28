@@ -1,0 +1,6 @@
+{
+  "name": "Brillante Futuros Foundation — ₦15,000 = 1 month of school",
+  "description": "188 out-of-school children in Lagos are waiting for a seat. ₦15,000 pays for one child's school fees, books, and lunch for a month.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
