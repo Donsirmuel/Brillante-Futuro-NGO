@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>/og-image.png</image:loc>
+      <image:title>Brillante Futuros Foundation — ₦15,000 = 1 month of school for a child in Lagos</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>/assets/aistudio/classroom-wide_a9ed6c0d.jpg</image:loc>
+      <image:title>Students raising their hands in a Lagos partner school classroom</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>/llms.txt</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>/llms-full.txt</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>

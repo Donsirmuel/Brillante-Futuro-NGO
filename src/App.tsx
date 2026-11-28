@@ -298,6 +298,28 @@ export default function App() {
   };
 
   useEffect(() => {
+    const origin = window.location.origin;
+    const pageUrl = `${origin}${window.location.pathname}`;
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) canonical.href = pageUrl;
+
+    const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (ogUrl) ogUrl.content = pageUrl;
+
+    const ogImages = document.querySelectorAll<HTMLMetaElement>('meta[property="og:image"]');
+    ogImages.forEach((tag) => {
+      const val = tag.getAttribute('content');
+      if (val && val.startsWith('/')) tag.content = `${origin}${val}`;
+    });
+
+    const twImage = document.querySelector<HTMLMetaElement>('meta[name="twitter:image"]');
+    if (twImage) {
+      const val = twImage.getAttribute('content');
+      if (val && val.startsWith('/')) twImage.content = `${origin}${val}`;
+    }
+  }, []);
+
+  useEffect(() => {
     const vis = { h: true, f: false, t: false };
     const updateSticky = () => {
       setShowSticky(!vis.h && !vis.f && !vis.t);

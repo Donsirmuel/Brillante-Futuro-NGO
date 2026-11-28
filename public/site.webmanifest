@@ -1,0 +1,30 @@
+{
+  "name": "Brillante Futuros Foundation",
+  "short_name": "Brillante Futuros",
+  "description": "188 out-of-school children in Lagos are waiting for a seat. ₦15,000 pays for one child's school fees, books, and daily lunch for a month.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF7EC",
+  "theme_color": "#23418F",
+  "lang": "en-NG",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
