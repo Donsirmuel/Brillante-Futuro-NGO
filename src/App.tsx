@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useId, useRef, useState } from 'react';
+import { FormEvent, Fragment, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 
@@ -160,8 +160,49 @@ const PENCILS: PencilSpec[] = [
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
-function formatNaira(n: number): string {
-  return '₦' + n.toLocaleString('en-US');
+function Naira() {
+  return (
+    <span className="naira-wrap">
+      <span className="sr-only">₦</span>
+      <svg
+        className="naira-svg"
+        viewBox="0 0 22 22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 18.5V3.5L17 18.5V3.5" />
+        <path d="M2.5 9.2H19.5" />
+        <path d="M2.5 13.2H19.5" />
+      </svg>
+    </span>
+  );
+}
+
+function NairaAmount({ value }: { value: number }) {
+  return (
+    <span className="naira-amt">
+      <Naira />
+      {value.toLocaleString('en-US')}
+    </span>
+  );
+}
+
+function WithNaira({ text }: { text: string }) {
+  const parts = text.split('₦');
+  return (
+    <>
+      {parts.map((part, idx) => (
+        <Fragment key={idx}>
+          {idx > 0 && <Naira />}
+          {part}
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
 export default function App() {
@@ -200,15 +241,26 @@ export default function App() {
   const selectedTier = TIERS[cur];
   const parsedCustom = otherAmount.replace(/\D/g, '');
   const activeAmount = parsedCustom ? Number(parsedCustom) : selectedTier.amount;
-  const ctaLabel =
-    freq === 'month'
-      ? `Give ${formatNaira(activeAmount)} every month`
-      : `Donate ${formatNaira(activeAmount)} now`;
+  const ctaContent =
+    freq === 'month' ? (
+      <span className="btn-txt">
+        Give <NairaAmount value={activeAmount} /> every month
+      </span>
+    ) : (
+      <span className="btn-txt">
+        Donate <NairaAmount value={activeAmount} /> now
+      </span>
+    );
 
-  const yearHelperText =
-    freq === 'month'
-      ? `Gives ${formatNaira(selectedTier.amount)} every month, so a child stays in school all year.`
-      : `Covers ${selectedTier.label} of school for one child (Sep–Jun school year).`;
+  const yearHelperContent =
+    freq === 'month' ? (
+      <>
+        Gives <NairaAmount value={selectedTier.amount} /> every month, so a child stays in school
+        all year.
+      </>
+    ) : (
+      <>Covers {selectedTier.label} of school for one child (Sep–Jun school year).</>
+    );
 
   const scrollToDonate = () => {
     donateRef.current?.scrollIntoView({ block: 'start' });
@@ -404,7 +456,7 @@ export default function App() {
             whileTap={{ scale: 0.985 }}
           >
             <b className="tnum">
-              {formatNaira(tier.amount)}
+              <NairaAmount value={tier.amount} />
               {freq === 'month' && <small className="chip-mo"> /mo</small>}
             </b>
             <span>{tier.chipTag}</span>
@@ -417,7 +469,7 @@ export default function App() {
             onClick={() => selectTier(idx)}
           >
             <b className="tnum">
-              {formatNaira(tier.amount)}
+              <NairaAmount value={tier.amount} />
               {freq === 'month' && <small className="chip-mo"> /mo</small>}
             </b>
             <span>{tier.chipTag}</span>
@@ -489,7 +541,10 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.14, ease: EASE_OUT }}
           >
-            <span className="num">₦15,000</span> = 1 month of school for a child in Lagos.
+            <span className="num">
+              <NairaAmount value={15000} />
+            </span>{' '}
+            = 1 month of school for a child in Lagos.
           </motion.h1>
           <motion.p
             className="lead"
@@ -515,7 +570,7 @@ export default function App() {
                 scrollToDonate();
               }}
             >
-              {ctaLabel}
+              {ctaContent}
             </a>
             <a className="lnk" href="#stories">
               See their stories
@@ -548,9 +603,9 @@ export default function App() {
           {renderFrequencyToggle(heroToggleId)}
           {renderChips(true)}
           {renderYearBlocks(selectedTier.months, '', true)}
-          <div className="yrl">{yearHelperText}</div>
+          <div className="yrl">{yearHelperContent}</div>
           <button type="button" className="btn y" onClick={scrollToDonate}>
-            {ctaLabel}
+            {ctaContent}
           </button>
           <div className="sm">Secure payment · Cancel a monthly gift any time</div>
         </motion.div>
@@ -590,7 +645,11 @@ export default function App() {
           <div className="trust-cell">
             <b className="tnum">92%</b>
             <span>of every gift goes to programs</span>
-            <small>That is ₦92 of every ₦100. The other ₦8 pays our running costs.</small>
+            <small>
+              That is <Naira />
+              92 of every <Naira />
+              100. The other <Naira />8 pays our running costs.
+            </small>
           </div>
           <div className="trust-cell">
             <b>CAC</b>
@@ -628,10 +687,11 @@ export default function App() {
               </div>
               <h2 className="t">Ada is nine, and she sells water on the main road.</h2>
               <p className="sub">
-                Her mother sells vegetables and makes about ₦4,000 on a good day, which is not
-                enough to pay school fees and feed four children. So Ada goes out with a bowl of
-                pure water most mornings. She sells around thirty bottles before noon and brings
-                home about ₦1,500.
+                Her mother sells vegetables and makes about <Naira />
+                4,000 on a good day, which is not enough to pay school fees and feed four children.
+                So Ada goes out with a bowl of pure water most mornings. She sells around thirty
+                bottles before noon and brings home about <Naira />
+                1,500.
               </p>
               <div className="stat">
                 <b className="tnum">188</b>
@@ -641,7 +701,10 @@ export default function App() {
                   their families.
                 </span>
               </div>
-              <div className="aside hand">her school fees would be ₦8,300 a month ↓</div>
+              <div className="aside hand">
+                her school fees would be <Naira />
+                8,300 a month ↓
+              </div>
             </motion.div>
           </div>
         </div>
@@ -663,7 +726,9 @@ export default function App() {
               <span className="chap-idx">02. Cost per child</span>
               <span className="note hand">the full breakdown</span>
             </div>
-            <h2 className="t">Where your ₦15,000 goes.</h2>
+            <h2 className="t">
+              Where your <NairaAmount value={15000} /> goes.
+            </h2>
             <p className="sub">
               Most of each month’s gift pays for one child’s school fees, books and lunch. A
               smaller part keeps our small team running, and we show you that part too.
@@ -678,14 +743,22 @@ export default function App() {
                 onMouseEnter={() => setActiveBreakdown(item.id)}
                 onMouseLeave={() => setActiveBreakdown(null)}
               >
-                <span className="tnum">{item.segmentLabel}</span>
+                <span className="tnum">
+                  <WithNaira text={item.segmentLabel} />
+                </span>
               </div>
             ))}
           </div>
 
           <div className="br tnum">
-            <div className="b1">₦13,800 reaches the child (92%)</div>
-            <div className="b2">₦1,200 (8%)</div>
+            <div className="b1">
+              <Naira />
+              13,800 reaches the child (92%)
+            </div>
+            <div className="b2">
+              <Naira />
+              1,200 (8%)
+            </div>
           </div>
 
           <div className="leg4">
@@ -701,8 +774,12 @@ export default function App() {
                 onMouseLeave={() => setActiveBreakdown(null)}
               >
                 <i className={item.swatchClass} />
-                <b className="tnum">{item.title}</b>
-                <span>{item.description}</span>
+                <b className="tnum">
+                  <WithNaira text={item.title} />
+                </b>
+                <span>
+                  <WithNaira text={item.description} />
+                </span>
               </motion.div>
             ))}
           </div>
@@ -736,7 +813,9 @@ export default function App() {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: idx * 0.09, ease: EASE_OUT }}
               >
-                <div className="a tnum">{formatNaira(tier.amount)}</div>
+                <div className="a tnum">
+                  <NairaAmount value={tier.amount} />
+                </div>
                 <div className="l">{tier.label}</div>
                 {renderYearBlocks(tier.months)}
                 <div className="d">{tier.description}</div>
@@ -833,7 +912,9 @@ export default function App() {
               <span>open seats to reach all 600 places (50 per school)</span>
             </div>
             <div>
-              <b className="tnum">₦135,000</b>
+              <b className="tnum">
+                <NairaAmount value={135000} />
+              </b>
               <span>what one child’s whole school year costs</span>
             </div>
           </div>
@@ -944,9 +1025,10 @@ export default function App() {
               <h2 className="t">Our 2025 report.</h2>
               <p className="sub">
                 Every year we publish what came in, what we spent, and a copy of the invoice from
-                each partner school. In 2025 we raised ₦61.2 million—enough to keep 412 children in
-                school all year (₦135,000 per child). Raising another ₦25.4m fills all 188 remaining
-                seats across our 12 schools.
+                each partner school. In 2025 we raised <Naira />
+                61.2 million—enough to keep 412 children in school all year (<Naira />
+                135,000 per child). Raising another <Naira />
+                25.4m fills all 188 remaining seats across our 12 schools.
               </p>
               <div className="acts">
                 <button
@@ -970,16 +1052,19 @@ export default function App() {
                     <strong>2025 Audited Summary · Lagos CAC Filing</strong>
                     <ul>
                       <li>
-                        412 active scholarships × ₦135,000/yr = ₦55.6m direct tuition, books &amp;
-                        meals, plus ₦0.7m emergency family uniform relief.
+                        412 active scholarships × <Naira />
+                        135,000/yr = <Naira />
+                        55.6m direct tuition, books &amp; meals, plus <Naira />
+                        0.7m emergency family uniform relief.
                       </li>
                       <li>
                         100% of school fees paid directly by bank transfer to 12 vetted schools in
                         Ikorodu, Mushin and Ajegunle.
                       </li>
                       <li>
-                        Waitlist gap to reach 600 seats (50 per school): 188 seats × ₦135,000 =
-                        ₦25.4m for a full school year.
+                        Waitlist gap to reach 600 seats (50 per school): 188 seats × <Naira />
+                        135,000 = <Naira />
+                        25.4m for a full school year.
                       </li>
                     </ul>
                   </motion.div>
@@ -994,7 +1079,10 @@ export default function App() {
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.6, delay: 0.1, ease: EASE_OUT }}
             >
-              <h2 className="tnum">₦61.2m raised in 2025</h2>
+              <h2 className="tnum">
+                <Naira />
+                61.2m raised in 2025
+              </h2>
               <div className="rb">
                 <div className="p" />
                 <div className="f" />
@@ -1004,19 +1092,28 @@ export default function App() {
                 <li>
                   <i className="sw-blue" />
                   <b>Programs</b>
-                  <em className="tnum">₦56.3m</em>
+                  <em className="tnum">
+                    <Naira />
+                    56.3m
+                  </em>
                   <span>92% · fees, books and lunch for 412 children all year</span>
                 </li>
                 <li>
                   <i className="sw-yel" />
                   <b>Fundraising</b>
-                  <em className="tnum">₦3.1m</em>
+                  <em className="tnum">
+                    <Naira />
+                    3.1m
+                  </em>
                   <span>5% · events, card fees and our donor emails</span>
                 </li>
                 <li>
                   <i className="sw-red" />
                   <b>Admin</b>
-                  <em className="tnum">₦1.8m</em>
+                  <em className="tnum">
+                    <Naira />
+                    1.8m
+                  </em>
                   <span>3% · audit, bank charges and the office</span>
                 </li>
               </ul>
@@ -1090,7 +1187,7 @@ export default function App() {
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.2, ease: EASE_OUT }}
                         >
-                          {item.answer}
+                          <WithNaira text={item.answer} />
                         </motion.div>
                       )}
                     </AnimatePresence>
@@ -1146,10 +1243,12 @@ export default function App() {
                     {renderFrequencyToggle(finToggleId)}
                     {renderChips()}
                     {renderYearBlocks(selectedTier.months, 'yr-fin')}
-                    <div className="yrl">{yearHelperText}</div>
+                    <div className="yrl">{yearHelperContent}</div>
                     <form className="fld" id="form" onSubmit={handleDonationSubmit}>
                       <div className="pre">
-                        <b>₦</b>
+                        <b>
+                          <Naira />
+                        </b>
                         <input
                           id="other"
                           inputMode="numeric"
@@ -1177,7 +1276,7 @@ export default function App() {
                         onChange={(e) => setDonorEmail(e.target.value)}
                       />
                       <button className="btn y" type="submit">
-                        {ctaLabel}
+                        {ctaContent}
                       </button>
                     </form>
                     <div className="sm">
@@ -1197,7 +1296,7 @@ export default function App() {
                   >
                     <h2>Thank you{submittedFirstName ? `, ${submittedFirstName}` : ''}.</h2>
                     <p className="sub sub-center">
-                      Your pledge of {formatNaira(activeAmount)}
+                      Your pledge of <NairaAmount value={activeAmount} />
                       {freq === 'month' ? ' every month' : ''} is recorded, and your receipt is on
                       its way to {donorEmail || 'your email'}. Next month we will send you an update
                       from the school.
@@ -1245,7 +1344,9 @@ export default function App() {
             >
               <span>× 1</span>
               <b>1 month</b>
-              <em className="tnum">₦15,000</em>
+              <em className="tnum">
+                <NairaAmount value={15000} />
+              </em>
             </a>
             <a
               href="#donate"
@@ -1256,7 +1357,9 @@ export default function App() {
             >
               <span>× 3</span>
               <b>1 term</b>
-              <em className="tnum">₦45,000</em>
+              <em className="tnum">
+                <NairaAmount value={45000} />
+              </em>
             </a>
             <a
               href="#donate"
@@ -1267,7 +1370,9 @@ export default function App() {
             >
               <span>× 9</span>
               <b>a school year</b>
-              <em className="tnum">₦135,000</em>
+              <em className="tnum">
+                <NairaAmount value={135000} />
+              </em>
             </a>
           </div>
 
@@ -1374,7 +1479,7 @@ export default function App() {
 
       <div className={`stick${showSticky ? ' show' : ''}`} id="stick">
         <button type="button" className="btn y" onClick={scrollToDonate}>
-          {ctaLabel}
+          {ctaContent}
         </button>
       </div>
     </MotionConfig>
